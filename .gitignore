@@ -38,6 +38,8 @@ Thumbs.db
 coverage/
 .nyc_output/
 
-# Local-only backups
+# Local-only backups & SQLite temp lock files
 *.bak
 *.local
+*.sqlite-shm
+*.sqlite-wal

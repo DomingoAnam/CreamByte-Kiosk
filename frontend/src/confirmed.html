@@ -47,13 +47,45 @@
           />
         </div>
         <h1>Order Confirmed!</h1>
-        <p>Thank you for your order</p>
-        <div class="order-number" id="order-number"></div>
-        <div class="points-summary" id="points-summary">
-          <p class="points-used" id="points-used"></p>
-          <p class="points-earned" id="points-earned"></p>
-          <p class="points-balance" id="points-balance"></p>
+        <p class="confirmed-subtitle">Thank you for your order</p>
+
+        <div class="order-ticket">
+          <span class="order-ticket-label" id="order-ticket-label"
+            >Your Order Number</span
+          >
+          <div class="order-number" id="order-number"></div>
+          <span class="order-ticket-meta" id="order-ticket-meta"></span>
         </div>
+
+        <div class="points-card" id="points-card" hidden>
+          <div class="points-card-header">
+            <span class="points-card-title" id="points-card-title"
+              >CreamByte Rewards</span
+            >
+            <span class="points-card-member" id="points-card-member"></span>
+          </div>
+          <div class="points-summary" id="points-summary">
+            <div class="points-stat points-used-wrap" id="points-used-wrap" hidden>
+              <span class="points-stat-label" id="points-used-label"
+                >Points Used</span
+              >
+              <strong class="points-used" id="points-used"></strong>
+            </div>
+            <div class="points-stat points-earned-wrap">
+              <span class="points-stat-label" id="points-earned-label"
+                >Earned This Order</span
+              >
+              <strong class="points-earned" id="points-earned"></strong>
+            </div>
+            <div class="points-stat points-balance-wrap">
+              <span class="points-stat-label" id="points-balance-label"
+                >Updated Balance</span
+              >
+              <strong class="points-balance" id="points-balance"></strong>
+            </div>
+          </div>
+        </div>
+
         <p class="points-message" id="points-message" hidden></p>
         <p class="ready-message">
           We’ll notify you when your order is ready at the counter.

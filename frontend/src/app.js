@@ -3,6 +3,7 @@
 
   const MEMBER_KEY = "creambyte.member.v1";
   const ORDER_KEY = "creambyte.order.v1";
+  const TOKEN_KEY = "creambyte.token.v1";
   const PAGE = document.body.dataset.page;
   const STEPS = ["Flavor", "Size", "Toppings", "Sauce", "Extra"];
   const STEP_PAGES = ["flavor", "size", "toppings", "sauce", "extra"];
@@ -282,45 +283,407 @@
   }
 
   const LANGUAGE_KEY = "creambyte.language.v1";
+  const LANGUAGES = [
+    { code: "en", label: "English" },
+    { code: "fil", label: "Filipino" },
+  ];
   let currentLanguage = "en";
   try {
-    currentLanguage = localStorage.getItem(LANGUAGE_KEY) || "en";
+    const storedLang = localStorage.getItem(LANGUAGE_KEY);
+    if (storedLang && LANGUAGES.some((l) => l.code === storedLang)) {
+      currentLanguage = storedLang;
+    }
   } catch {}
+
   const STRINGS = {
     en: {
+      languageLabel: "English",
       pointsRequired: "You need 50 points or more to apply them.",
       loginIdFirst: "Enter your Member ID first.",
       pinEnter: "Enter your 4–6 digit PIN.",
       noMember: "No member found for that ID.",
       incorrectPin: "Incorrect PIN. Please try again.",
+      tooManyAttempts: (sec) =>
+        `Too many failed PIN attempts. Please wait ${sec}s before trying again.`,
       registerInvalid:
         "Enter a valid Member ID, your name, and a 4–6 digit PIN.",
+      included: "Included",
+      justAsItIs: "Just as it is",
+      continueBtn: "Continue",
+      addToOrderBtn: "Add to order",
+      updateOrderBtn: "Update order",
+      currentTotal: "Current total",
+      stepNav: ["Flavor", "Size", "Toppings", "Sauce", "Extra"],
+      stepHeadings: {
+        flavor: ["Choose your flavor", "Select a flavor to continue"],
+        size: ["Choose your size", "Pick a cup or cone"],
+        toppings: ["Choose your toppings", "Add a little crunch or sweetness"],
+        sauce: ["Choose your sauce", "Finish it with your favorite drizzle"],
+        extra: ["Choose your extras", "One last touch for your treat"],
+      },
+      attractTagline: "Limited Edition · only a few scoops left!",
+      attractBanner: "Earn rewards with every order — points on us!",
+      attractStart: "Tap to start",
+      homeTitle: "A little scoop of happy",
+      homeSubtitle: "Make your CreamByte moment.",
+      guestStart: "Order as guest",
+      memberLoginBtn: "Member login",
+      createAccountBtn: "Create an account",
+      loginHeading: "Member Login",
+      loginIntro: "Enter your Member ID and PIN to earn points with every order.",
+      loginStageId: "Enter 5-Digit Member ID",
+      loginStagePin: (id) => `MBR-${id} · Enter 6-Digit PIN`,
+      loginSubmit: "Log In",
+      registerHeading: "Join CreamByte Rewards",
+      registerIntro: "Create an account to collect points with your purchases.",
+      registerNamePlaceholder: "Your name",
+      registerPinPlaceholder: "4–6 digit PIN",
+      registerNote:
+        "Your member ID and name are saved on this kiosk. Your PIN stays private. Keep your Member ID safe — save or take a photo of it for next time.",
+      registerSubmit: "Register",
+      preferenceHeading: "HOW WILL YOU ENJOY?",
+      preferenceSub: "Select preference",
+      dineIn: "Dine In",
+      takeAway: "Take Away",
+      preferenceWelcome: (name) => `Hi, ${name}!`,
+      preferenceSubPoints: (id) => `${id} · Total Points Earned`,
+      pointsUnit: "PTS",
+      preferenceGreeting: (name, pts) =>
+        `Hi! ${name} your total points earned is ${pts}`,
+      cartHeading: "Your Order",
+      itemCount: (n) => `${n} ${n === 1 ? "item" : "items"}`,
+      unitServing: (price, qty) =>
+        `${price} each · ${qty} ${qty === 1 ? "serving" : "servings"}`,
+      serviceLabel: "Service",
+      sizeLabel: "Size",
+      toppingLabel: "Topping",
+      sauceLabel: "Sauce",
+      extraLabel: "Extra",
+      applyPointsBtn: "Apply points",
+      guestCreatePointsBtn: "Create account to earn points",
+      editOrderBtn: "Change Order",
+      addAnotherOrderBtn: "Add another order",
+      checkoutBtn: "Proceed to checkout",
+      pointsAppliedNote: (amt) => `Points applied: -${amt}`,
+      havePointsNote: (pts) =>
+        `You have ${pts} points — apply them to lower this order.`,
+      createAccountEarnNote: (pts) =>
+        `Create an account to earn ${pts} points on this order.`,
+      pointsRow: "Points",
+      subtotalRow: "Subtotal",
+      vatRow: "VAT (12%)",
+      totalRow: "Total",
+      paymentHeading: "Payment Method",
+      payCounter: "Pay at the counter",
+      payCashless: "Pay here (cashless)",
+      cashlessHeading: "Pay here (cashless)",
+      scanQrSmall: "Scan QR to pay",
+      qrHeading: "Scan to pay with InstaPay",
+      qrCompleteBtn: "I have completed the payment",
+      confirmedHeading: "Order Confirmed!",
+      confirmedSub: "Thank you for your order",
+      orderTicketLabel: "Your Order Number",
+      rewardsTitle: "CreamByte Rewards",
+      pointsUsedLabel: "Points Used",
+      pointsEarnedLabel: "Earned This Order",
+      pointsBalanceLabel: "Updated Balance",
+      confirmedReady:
+        "We’ll notify you when your order is ready at the counter.",
+      orderAgainBtn: "Order Again",
+      doneBtn: "Done",
+      pointsUsed: (pts) => `-${pts} pts`,
+      pointsEarned: (pts) => `+${pts} pts`,
+      newBalance: (pts) => `${pts} pts`,
+      pointsTotalMsg: (earned, balance) =>
+        `+${earned} points earned · ${balance} points total`,
+    },
+    fil: {
+      languageLabel: "Filipino",
+      pointsRequired:
+        "Kailangan mo ng 50 puntos o higit pa upang magamit ito.",
+      loginIdFirst: "Ilagay muna ang iyong Member ID.",
+      pinEnter: "Ilagay ang iyong 4–6 digit na PIN.",
+      noMember: "Walang nahanap na miyembro para sa ID na iyon.",
+      incorrectPin: "Maling PIN. Pakisubukang muli.",
+      tooManyAttempts: (sec) =>
+        `Masyadong maraming maling PIN. Maghintay ng ${sec}s bago subukang muli.`,
+      registerInvalid:
+        "Maglagay ng wastong Member ID, iyong pangalan, at 4–6 digit na PIN.",
+      included: "Kasama",
+      justAsItIs: "Walang dagdag",
+      continueBtn: "Magpatuloy",
+      addToOrderBtn: "Idagdag sa order",
+      updateOrderBtn: "I-update ang order",
+      currentTotal: "Kasalukuyang kabuuan",
+      stepNav: ["Flavor", "Sukat", "Toppings", "Sauce", "Dagdag"],
+      stepHeadings: {
+        flavor: ["Pumili ng iyong flavor", "Pumili ng flavor upang magpatuloy"],
+        size: ["Pumili ng iyong sukat", "Pumili ng cup o cone"],
+        toppings: ["Pumili ng iyong toppings", "Magdagdag ng lutong o tamis"],
+        sauce: [
+          "Pumili ng iyong sauce",
+          "Kumpletuhin gamit ang paborito mong drizzle",
+        ],
+        extra: ["Pumili ng iyong dagdag", "Huling dagdag para sa iyong treat"],
+      },
+      attractTagline: "Limited Edition · ilang scoops na lang ang natitira!",
+      attractBanner: "Makakuha ng rewards sa bawat order — puntos mula sa amin!",
+      attractStart: "Pindutin upang magsimula",
+      homeTitle: "Isang scoop ng saya",
+      homeSubtitle: "Gawin ang iyong CreamByte moment.",
+      guestStart: "Umorder bilang guest",
+      memberLoginBtn: "Member login",
+      createAccountBtn: "Gumawa ng account",
+      loginHeading: "Member Login",
+      loginIntro:
+        "Ilagay ang iyong Member ID at PIN upang makakuha ng puntos sa bawat order.",
+      loginStageId: "Ilagay ang 5-Digit Member ID",
+      loginStagePin: (id) => `MBR-${id} · Ilagay ang 6-Digit PIN`,
+      loginSubmit: "Mag-log In",
+      registerHeading: "Sumali sa CreamByte Rewards",
+      registerIntro:
+        "Gumawa ng account upang makaipon ng puntos sa iyong mga binili.",
+      registerNamePlaceholder: "Iyong pangalan",
+      registerPinPlaceholder: "4–6 digit na PIN",
+      registerNote:
+        "Ang iyong Member ID at pangalan ay naka-save sa kiosk na ito. Pribado ang iyong PIN. Ingatan ang iyong Member ID — i-save o kuhanan ng litrato para sa susunod.",
+      registerSubmit: "Magrehistro",
+      preferenceHeading: "PAANO MO GUSTONG KAININ?",
+      preferenceSub: "Pumili ng serbisyo",
+      dineIn: "Dine In",
+      takeAway: "Take Away",
+      preferenceWelcome: (name) => `Hi, ${name}!`,
+      preferenceSubPoints: (id) => `${id} · Kabuuang Puntos Mo`,
+      pointsUnit: "PTS",
+      preferenceGreeting: (name, pts) =>
+        `Hi! ${name} ang kabuuang puntos mo ay ${pts}`,
+      cartHeading: "Ang Iyong Order",
+      itemCount: (n) => `${n} ${n === 1 ? "item" : "mga item"}`,
+      unitServing: (price, qty) =>
+        `${price} bawat isa · ${qty} ${qty === 1 ? "serving" : "mga serving"}`,
+      serviceLabel: "Serbisyo",
+      sizeLabel: "Sukat",
+      toppingLabel: "Topping",
+      sauceLabel: "Sauce",
+      extraLabel: "Dagdag",
+      applyPointsBtn: "Gamitin ang puntos",
+      guestCreatePointsBtn: "Gumawa ng account para sa puntos",
+      editOrderBtn: "Baguhin ang Order",
+      addAnotherOrderBtn: "Magdagdag pa ng order",
+      checkoutBtn: "Magpatuloy sa bayaran",
+      pointsAppliedNote: (amt) => `Ginamit na puntos: -${amt}`,
+      havePointsNote: (pts) =>
+        `Mayroon kang ${pts} puntos — gamitin upang mabawasan ang order na ito.`,
+      createAccountEarnNote: (pts) =>
+        `Gumawa ng account upang makakuha ng ${pts} puntos sa order na ito.`,
+      pointsRow: "Puntos",
+      subtotalRow: "Subtotal",
+      vatRow: "VAT (12%)",
+      totalRow: "Kabuuan",
+      paymentHeading: "Paraan ng Pagbabayad",
+      payCounter: "Magbayad sa counter",
+      payCashless: "Magbayad dito (cashless)",
+      cashlessHeading: "Magbayad dito (cashless)",
+      scanQrSmall: "I-scan ang QR upang magbayad",
+      qrHeading: "I-scan upang magbayad sa InstaPay",
+      qrCompleteBtn: "Nakumpleto ko na ang bayad",
+      confirmedHeading: "Kumpirmado ang Order!",
+      confirmedSub: "Salamat sa iyong order",
+      orderTicketLabel: "Numero ng Order Mo",
+      rewardsTitle: "CreamByte Rewards",
+      pointsUsedLabel: "Ginamit na Puntos",
+      pointsEarnedLabel: "Nakuha sa Order",
+      pointsBalanceLabel: "Bagong Balanse",
+      confirmedReady:
+        "Ipapaalam namin sa iyo kapag handa na ang iyong order sa counter.",
+      orderAgainBtn: "Umorder Muli",
+      doneBtn: "Tapos Na",
+      pointsUsed: (pts) => `-${pts} pts`,
+      pointsEarned: (pts) => `+${pts} pts`,
+      newBalance: (pts) => `${pts} pts`,
+      pointsTotalMsg: (earned, balance) =>
+        `+${earned} puntos na nakuha · ${balance} kabuuang puntos`,
     },
   };
-  const STR = (key) => STRINGS[currentLanguage]?.[key] || STRINGS.en[key] || "";
+  const STR = (key) => STRINGS[currentLanguage]?.[key] ?? STRINGS.en[key] ?? "";
+
+  function calculateOrderPoints(spendAmount) {
+    const numeric = Math.max(0, Number(spendAmount) || 0);
+    return Math.max(5, Math.floor(numeric / 25));
+  }
+
+  function updateLanguagePillLabel() {
+    const pill = document.querySelector(".language-pill");
+    if (!pill) return;
+    const label = STR("languageLabel") || "English";
+    for (const node of pill.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        node.textContent = label;
+        return;
+      }
+    }
+  }
+
+  function setTrailingTextWithIcon(el, text) {
+    if (!el) return;
+    for (let i = el.childNodes.length - 1; i >= 0; i -= 1) {
+      const node = el.childNodes[i];
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        node.textContent = text;
+        return;
+      }
+    }
+  }
+
+  function renderPreferenceBanner() {
+    const pointsNote = $("#preference-points");
+    if (!pointsNote) return;
+    if (!state.activeMember) {
+      pointsNote.hidden = true;
+      pointsNote.replaceChildren();
+      return;
+    }
+    pointsNote.hidden = false;
+    pointsNote.replaceChildren();
+
+    const info = document.createElement("span");
+    info.className = "greeting-info";
+
+    const nameEl = document.createElement("strong");
+    nameEl.className = "greeting-name";
+    nameEl.textContent = STR("preferenceWelcome")(state.activeMember.name);
+
+    const subEl = document.createElement("span");
+    subEl.className = "greeting-sub";
+    subEl.textContent = STR("preferenceSubPoints")(state.activeMember.id);
+
+    info.append(nameEl, subEl);
+
+    const badge = document.createElement("span");
+    badge.className = "greeting-points-badge";
+
+    const valueEl = document.createElement("strong");
+    valueEl.className = "greeting-points-value";
+    valueEl.textContent = String(state.activeMember.points);
+
+    const unitEl = document.createElement("span");
+    unitEl.className = "greeting-points-unit";
+    unitEl.textContent = STR("pointsUnit");
+
+    badge.append(valueEl, unitEl);
+    pointsNote.append(info, badge);
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = currentLanguage;
+    updateLanguagePillLabel();
+
+    if (PAGE === "attract") {
+      if ($("#attract-tagline")) $("#attract-tagline").textContent = STR("attractTagline");
+      if ($(".attract-banner")) $(".attract-banner").textContent = STR("attractBanner");
+      if ($("#attract-start")) $("#attract-start").textContent = STR("attractStart");
+    } else if (PAGE === "home") {
+      if ($(".home-content h1")) $(".home-content h1").textContent = STR("homeTitle");
+      if ($(".home-content p")) $(".home-content p").textContent = STR("homeSubtitle");
+      if ($("#guest-start")) {
+        $("#guest-start").innerHTML = `${STR("guestStart")} <span aria-hidden="true">→</span>`;
+      }
+      if ($("#member-login")) $("#member-login").textContent = STR("memberLoginBtn");
+      const createLink = $(".home-content a.secondary-button");
+      if (createLink) createLink.textContent = STR("createAccountBtn");
+    } else if (PAGE === "login") {
+      if ($(".form-panel h1")) $(".form-panel h1").textContent = STR("loginHeading");
+      if ($(".panel-intro")) $(".panel-intro").textContent = STR("loginIntro");
+      if ($("#keypad-login")) $("#keypad-login").textContent = STR("loginSubmit");
+      if (typeof renderLoginKeypadDisplay === "function") {
+        renderLoginKeypadDisplay();
+      }
+    } else if (PAGE === "register") {
+      if ($(".form-panel h1")) $(".form-panel h1").textContent = STR("registerHeading");
+      if ($(".panel-intro")) $(".panel-intro").textContent = STR("registerIntro");
+      if ($("#member-name")) $("#member-name").placeholder = STR("registerNamePlaceholder");
+      if ($("#member-pin")) $("#member-pin").placeholder = STR("registerPinPlaceholder");
+      if ($(".form-note")) $(".form-note").textContent = STR("registerNote");
+      const submitBtn = $("#member-form button[type='submit']");
+      if (submitBtn) {
+        submitBtn.innerHTML = `${STR("registerSubmit")} <span aria-hidden="true">→</span>`;
+      }
+    } else if (PAGE === "preference") {
+      if ($(".preference-heading h1")) $(".preference-heading h1").textContent = STR("preferenceHeading");
+      if ($(".preference-heading span")) $(".preference-heading span").textContent = STR("preferenceSub");
+      setTrailingTextWithIcon($("[data-order-type='Dine-in']"), STR("dineIn"));
+      setTrailingTextWithIcon($("[data-order-type='Takeaway']"), STR("takeAway"));
+      renderPreferenceBanner();
+    } else if (["flavor", "size", "toppings", "sauce", "extra"].includes(PAGE)) {
+      const navItems = document.querySelectorAll(".step-nav ol li");
+      const navLabels = STR("stepNav");
+      navItems.forEach((li, idx) => {
+        if (navLabels[idx]) li.textContent = navLabels[idx];
+      });
+      const headings = STR("stepHeadings")?.[PAGE];
+      if (headings) {
+        if ($(".step-heading h1")) $(".step-heading h1").textContent = headings[0];
+        if ($(".step-heading p")) $(".step-heading p").textContent = headings[1];
+      }
+      if ($(".muted-label")) $(".muted-label").textContent = STR("currentTotal");
+      renderStep();
+    } else if (PAGE === "cart") {
+      if ($(".cart-heading h1")) $(".cart-heading h1").textContent = STR("cartHeading");
+      if ($("#apply-points")) $("#apply-points").textContent = STR("applyPointsBtn");
+      if ($("#guest-create-points")) $("#guest-create-points").textContent = STR("guestCreatePointsBtn");
+      if ($("#edit-order")) $("#edit-order").textContent = STR("editOrderBtn");
+      if ($("#add-another-order")) $("#add-another-order").textContent = STR("addAnotherOrderBtn");
+      if ($("#checkout")) {
+        $("#checkout").innerHTML = `${STR("checkoutBtn")} <span aria-hidden="true">→</span>`;
+      }
+      if (state.items.length) renderCart();
+    } else if (PAGE === "payment") {
+      if ($(".payment-panel h1")) $(".payment-panel h1").textContent = STR("paymentHeading");
+      setTrailingTextWithIcon($("[data-pay='counter']"), STR("payCounter"));
+      setTrailingTextWithIcon($("[data-pay='cashless']"), STR("payCashless"));
+      if ($("#payment-totals")) renderTotals($("#payment-totals"));
+    } else if (PAGE === "cashless") {
+      if ($(".cashless-panel h1")) $(".cashless-panel h1").textContent = STR("cashlessHeading");
+      const instaSmall = $("[data-complete='instapay'] small");
+      if (instaSmall) instaSmall.textContent = STR("scanQrSmall");
+    } else if (PAGE === "qr") {
+      if ($(".cashless-panel h1")) $(".cashless-panel h1").textContent = STR("qrHeading");
+      if ($("#qr-complete")) $("#qr-complete").textContent = STR("qrCompleteBtn");
+    } else if (PAGE === "confirmed") {
+      if ($(".confirmation-panel h1")) $(".confirmation-panel h1").textContent = STR("confirmedHeading");
+      const subP = $(".confirmation-panel > p");
+      if (subP) subP.textContent = STR("confirmedSub");
+      if ($(".ready-message")) $(".ready-message").textContent = STR("confirmedReady");
+      if ($("#back-home")) $("#back-home").textContent = STR("orderAgainBtn");
+      if ($("#done")) $("#done").textContent = STR("doneBtn");
+      if (state.orderComplete) renderConfirmation();
+    }
+  }
 
   function setLanguage(code) {
     currentLanguage = code;
     try {
       localStorage.setItem(LANGUAGE_KEY, code);
     } catch {}
+    applyTranslations();
   }
 
   const languagePill = document.querySelector(".language-pill");
   if (languagePill) {
+    updateLanguagePillLabel();
     languagePill.addEventListener("click", (event) => {
       event.stopPropagation();
       let menu = languagePill.querySelector(".cb-language-menu");
       if (!menu) {
         menu = document.createElement("div");
         menu.className = "cb-language-menu";
-        const options = [{ code: "en", label: "English" }];
-        options.forEach((option) => {
+        LANGUAGES.forEach((option) => {
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "cb-language-option";
+          button.className = `cb-language-option${option.code === currentLanguage ? " active" : ""}`;
           button.textContent = option.label;
-          button.addEventListener("click", () => {
+          button.addEventListener("click", (btnEvent) => {
+            btnEvent.stopPropagation();
             setLanguage(option.code);
             menu.remove();
           });
@@ -344,6 +707,69 @@
   });
   const state = loadOrder();
   state.member = readMember();
+  if (state.activeMember && state.member && state.activeMember.id === state.member.id) {
+    state.activeMember = state.member;
+  }
+
+  async function apiRequest(path, options = {}) {
+    const headers = {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    };
+    try {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {}
+    const response = await fetch(path, {
+      ...options,
+      headers,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = new Error(data.message || `Request failed (${response.status})`);
+      err.status = response.status;
+      err.code = data.error || "API_ERROR";
+      err.retryAfterSeconds = data.retryAfterSeconds;
+      err.remainingAttempts = data.remainingAttempts;
+      throw err;
+    }
+    return data;
+  }
+
+  function persistMemberSession(member, token) {
+    if (!member) return;
+    const cleanMember = {
+      id: member.id,
+      name: member.name,
+      points: Number(member.points) || 0,
+    };
+    state.member = cleanMember;
+    state.activeMember = cleanMember;
+    try {
+      localStorage.setItem(MEMBER_KEY, JSON.stringify(cleanMember));
+      if (token) {
+        localStorage.setItem(TOKEN_KEY, token);
+      }
+    } catch {}
+    saveOrder();
+  }
+
+  async function syncActiveMember() {
+    if (!state.activeMember?.id) return null;
+    try {
+      const { member } = await apiRequest(
+        `/api/members/${encodeURIComponent(state.activeMember.id)}`,
+      );
+      if (member) {
+        persistMemberSession(member);
+      }
+      return member;
+    } catch {
+      return state.activeMember;
+    }
+  }
 
   function readMember() {
     try {
@@ -375,6 +801,7 @@
       redeemedPoints: 0,
       pendingGuestItems: false,
       justRegistered: false,
+      lastOrder: null,
     };
     try {
       const saved = JSON.parse(sessionStorage.getItem(ORDER_KEY) || "null");
@@ -409,6 +836,7 @@
     state.editingId = null;
     state.redeemedPoints = 0;
     state.pendingGuestItems = false;
+    state.lastOrder = null;
   }
 
   function go(page) {
@@ -451,7 +879,7 @@
     } else if (option.name.startsWith("No ")) {
       const empty = document.createElement("span");
       empty.className = "empty-art";
-      empty.textContent = "Just as it is";
+      empty.textContent = STR("justAsItIs");
       art.append(empty);
     } else {
       const toppings = document.createElement("span");
@@ -502,7 +930,7 @@
     title.textContent = option.name;
     const price = document.createElement("span");
     price.className = "option-price";
-    price.textContent = option.price ? `+ ${money(option.price)}` : "Included";
+    price.textContent = option.price ? `+ ${money(option.price)}` : STR("included");
     name.append(title, price);
     card.append(name);
     return card;
@@ -530,10 +958,12 @@
     } else {
       renderOptions(step, $("#option-grid"));
     }
-    if (stepIndex === 4 && state.draft.Extra)
-      continueButton.innerHTML = state.editingId
-        ? 'Update order <span aria-hidden="true">→</span>'
-        : 'Add to order <span aria-hidden="true">→</span>';
+    if (stepIndex === 4 && state.draft.Extra) {
+      const btnText = state.editingId ? STR("updateOrderBtn") : STR("addToOrderBtn");
+      continueButton.innerHTML = `${btnText} <span aria-hidden="true">→</span>`;
+    } else {
+      continueButton.innerHTML = `${STR("continueBtn")} <span aria-hidden="true">→</span>`;
+    }
   }
 
   function addConfiguredItem() {
@@ -589,14 +1019,13 @@
     term.textContent = label;
     const detail = document.createElement("dd");
     const price = step ? getOption(step, value)?.price || 0 : 0;
-    detail.textContent = `${value}${step ? ` · ${price ? `+ ${money(price)}` : "Included"}` : ""}`;
+    detail.textContent = `${value}${step ? ` · ${price ? `+ ${money(price)}` : STR("included")}` : ""}`;
     row.append(term, detail);
     container.append(row);
   }
 
   function renderCart() {
-    $("#item-count").textContent =
-      `${state.items.length} ${state.items.length === 1 ? "item" : "items"}`;
+    $("#item-count").textContent = STR("itemCount")(state.items.length);
     const list = $("#cart-items");
     list.replaceChildren();
     state.items.forEach((item) => {
@@ -628,14 +1057,14 @@
       title.append(heading, lineTotal);
       const unit = document.createElement("p");
       unit.className = "unit-price";
-      unit.textContent = `${money(item.price)} each · ${item.quantity} ${item.quantity === 1 ? "serving" : "servings"}`;
+      unit.textContent = STR("unitServing")(money(item.price), item.quantity);
       const details = document.createElement("dl");
       details.className = "order-details";
-      appendDetail(details, "Service", item.orderType, null, true);
-      appendDetail(details, "Size", item.size, "Size");
-      appendDetail(details, "Topping", item.topping, "Toppings");
-      appendDetail(details, "Sauce", item.sauce, "Sauce");
-      appendDetail(details, "Extra", item.extra, "Extra");
+      appendDetail(details, STR("serviceLabel"), item.orderType, null, true);
+      appendDetail(details, STR("sizeLabel"), item.size, "Size");
+      appendDetail(details, STR("toppingLabel"), item.topping, "Toppings");
+      appendDetail(details, STR("sauceLabel"), item.sauce, "Sauce");
+      appendDetail(details, STR("extraLabel"), item.extra, "Extra");
       const controls = document.createElement("div");
       controls.className = "cart-item-controls";
       const quantity = document.createElement("div");
@@ -711,7 +1140,7 @@
         }
         if (guestCreatePoints) guestCreatePoints.hidden = true;
         if (pointsNote) {
-          pointsNote.textContent = `Points applied: -${money(state.redeemedPoints)}`;
+          pointsNote.textContent = STR("pointsAppliedNote")(money(state.redeemedPoints));
         }
         return;
       }
@@ -723,8 +1152,8 @@
       if (guestCreatePoints) guestCreatePoints.hidden = true;
       if (pointsNote) {
         pointsNote.textContent = hasPoints
-          ? `You have ${state.member.points} points — apply them to lower this order.`
-          : "You need 50 points or more to apply them.";
+          ? STR("havePointsNote")(state.member.points)
+          : STR("pointsRequired");
       }
       return;
     }
@@ -732,9 +1161,13 @@
     pointsApply.hidden = false;
     if (applyPoints) applyPoints.hidden = true;
     if (guestCreatePoints) guestCreatePoints.hidden = false;
-    const earned = 10;
+    const subtotal = state.items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+    const earned = calculateOrderPoints(subtotal);
     if (pointsNote) {
-      pointsNote.textContent = `Create an account to earn ${earned} points on this order.`;
+      pointsNote.textContent = STR("createAccountEarnNote")(earned);
     }
   }
 
@@ -749,10 +1182,10 @@
     const total = discounted + vat;
     container.replaceChildren();
     const rows = [];
-    if (redeemed > 0) rows.push(["Points", `-${money(redeemed)}`, "points"]);
-    rows.push(["Subtotal", money(subtotal), ""]);
-    rows.push(["VAT (12%)", money(vat), "vat"]);
-    rows.push(["Total", money(total), "grand"]);
+    if (redeemed > 0) rows.push([STR("pointsRow"), `-${money(redeemed)}`, "points"]);
+    rows.push([STR("subtotalRow"), money(subtotal), ""]);
+    rows.push([STR("vatRow"), money(vat), "vat"]);
+    rows.push([STR("totalRow"), money(total), "grand"]);
     rows.forEach(([label, value, style]) => {
       const row = document.createElement("div");
       row.className = `total-row ${style}`.trim();
@@ -765,63 +1198,112 @@
     });
   }
 
-  function completeOrder() {
+  let completingOrder = false;
+  async function completeOrder(paymentMethod = "counter") {
     if (!state.items.length) return go("cart.html");
+    if (completingOrder) return;
+    completingOrder = true;
+
     const subtotal = state.items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
     );
     const redeemed = Math.min(state.redeemedPoints || 0, subtotal);
-    const payable = Math.max(0, subtotal - redeemed);
-    const earned = state.activeMember ? 5 : 0;
-    state.redeemedPoints = redeemed;
-    if (state.activeMember) {
-      state.member = {
-        ...state.activeMember,
-        points: state.activeMember.points + earned,
-      };
-      state.activeMember = state.member;
-      localStorage.setItem(MEMBER_KEY, JSON.stringify(state.member));
-    } else {
-      state.pointsEarned = 0;
+
+    try {
+      const { order, member } = await apiRequest("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          orderType: state.orderType,
+          items: state.items,
+          memberId: state.activeMember?.id || null,
+          redeemedPoints: redeemed,
+          paymentMethod,
+        }),
+      });
+
+      state.lastOrder = order;
+      state.redeemedPoints = order.redeemedPoints;
+      state.pointsEarned = order.pointsEarned;
+      if (member) {
+        persistMemberSession(member);
+      }
+      state.orderComplete = true;
+      saveOrder();
+      go("confirmed.html");
+    } catch (error) {
+      completingOrder = false;
+      showModal(error.message || "Unable to complete order. Please try again.");
     }
-    state.pointsEarned = earned;
-    state.orderComplete = true;
-    saveOrder();
-    go("confirmed.html");
   }
 
   function renderConfirmation() {
-    $("#order-number").textContent =
-      `# ${Math.floor(10000 + Math.random() * 90000)}`;
+    const orderNumber =
+      state.lastOrder?.orderNumber ||
+      String(Math.floor(10000 + Math.random() * 90000));
+    $("#order-number").textContent = `# ${orderNumber}`;
+    if ($("#order-ticket-label")) {
+      $("#order-ticket-label").textContent = STR("orderTicketLabel");
+    }
+
     const subtotal = state.items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
     );
-    const redeemed = Math.min(state.redeemedPoints || 0, subtotal);
+    const redeemed =
+      state.lastOrder?.redeemedPoints !== undefined
+        ? state.lastOrder.redeemedPoints
+        : Math.min(state.redeemedPoints || 0, subtotal);
     const payable = Math.max(0, subtotal - redeemed);
-    const earned = state.pointsEarned
-      ? state.pointsEarned
-      : state.activeMember
-        ? 5
-        : 0;
+    const totalAmount =
+      state.lastOrder?.total !== undefined
+        ? state.lastOrder.total
+        : payable * 1.12;
+    const orderTypeLabel = state.lastOrder?.orderType || state.orderType || "Dine-in";
+    if ($("#order-ticket-meta")) {
+      $("#order-ticket-meta").textContent = `${orderTypeLabel} · ${STR("totalRow")} ${money(totalAmount)}`;
+    }
+
+    const earned =
+      state.lastOrder?.pointsEarned !== undefined
+        ? state.lastOrder.pointsEarned
+        : state.pointsEarned
+          ? state.pointsEarned
+          : state.activeMember
+            ? calculateOrderPoints(payable)
+            : 0;
+    const pointsCard = $("#points-card");
+    const usedWrap = $("#points-used-wrap");
     const used = $("#points-used");
     const earnedEl = $("#points-earned");
     const balance = $("#points-balance");
     const message = $("#points-message");
+
+    if ($("#points-card-title")) $("#points-card-title").textContent = STR("rewardsTitle");
+    if ($("#points-used-label")) $("#points-used-label").textContent = STR("pointsUsedLabel");
+    if ($("#points-earned-label")) $("#points-earned-label").textContent = STR("pointsEarnedLabel");
+    if ($("#points-balance-label")) $("#points-balance-label").textContent = STR("pointsBalanceLabel");
+
     if (state.activeMember) {
-      const newBalance = state.member.points + earned;
-      state.member = { ...state.member, points: newBalance };
-      state.activeMember = state.member;
-      state.pointsEarned = earned;
-      localStorage.setItem(MEMBER_KEY, JSON.stringify(state.member));
+      const newBalance =
+        state.lastOrder?.memberBalance !== undefined &&
+        state.lastOrder?.memberBalance !== null
+          ? state.lastOrder.memberBalance
+          : state.member.points;
+      if (pointsCard) pointsCard.hidden = false;
+      if ($("#points-card-member")) {
+        $("#points-card-member").textContent = `${state.activeMember.name} · ${state.activeMember.id}`;
+      }
+      if (usedWrap) usedWrap.hidden = redeemed <= 0;
       used.hidden = redeemed <= 0;
-      used.textContent = redeemed > 0 ? `Points used: ${redeemed}` : "";
-      earnedEl.textContent = `+${earned} points earned`;
-      balance.textContent = `New balance: ${newBalance} points`;
-      message.hidden = false;
-      message.textContent = `+${earned} points earned · ${newBalance} points total`;
+      used.textContent = redeemed > 0 ? STR("pointsUsed")(redeemed) : "";
+      earnedEl.textContent = STR("pointsEarned")(earned);
+      balance.textContent = STR("newBalance")(newBalance);
+      message.hidden = true;
+      message.textContent = STR("pointsTotalMsg")(earned, newBalance);
     } else {
+      if (pointsCard) pointsCard.hidden = true;
+      if (usedWrap) usedWrap.hidden = true;
       used.hidden = true;
       earnedEl.textContent = "";
       balance.textContent = "";
@@ -900,15 +1382,25 @@
   }
 
   if (PAGE === "register") {
-    $("#member-id").value = state.member?.id || generateMemberId();
-    $("#member-name").value = state.member?.name || "";
+    const initialGeneratedId = generateMemberId();
+    $("#member-id").value = initialGeneratedId;
+    $("#member-name").value = "";
+    let userEditedId = false;
+    apiRequest("/api/auth/next-id")
+      .then((data) => {
+        if (data?.id && !userEditedId && $("#member-id").value === initialGeneratedId) {
+          $("#member-id").value = data.id;
+        }
+      })
+      .catch(() => {});
     $("#member-id").addEventListener("input", (event) => {
+      userEditedId = true;
       event.currentTarget.value = event.currentTarget.value
         .replace(/[^A-Z0-9-]/g, "")
         .slice(0, 12)
         .toUpperCase();
     });
-    $("#member-form").addEventListener("submit", (event) => {
+    $("#member-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const id = $("#member-id").value.trim().toUpperCase();
       const name = $("#member-name").value.trim();
@@ -917,23 +1409,25 @@
         showModal(STR("registerInvalid"));
         return;
       }
-      state.member = {
-        id,
-        name,
-        points: state.member?.id === id ? state.member.points : 10,
-        pin,
-      };
-      state.activeMember = state.member;
-      state.justRegistered = true;
-      if (!state.pendingGuestItems) startNewOrder();
-      state.pendingGuestItems = false;
-      state.draft = EMPTY_SELECTION();
-      state.unlockedStep = 0;
-      state.editingId = null;
-      state.redeemedPoints = 0;
-      saveOrder();
-      localStorage.setItem(MEMBER_KEY, JSON.stringify(state.member));
-      go("payment.html");
+      try {
+        const { member, token } = await apiRequest("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ id, name, pin }),
+        });
+        persistMemberSession(member, token);
+        state.justRegistered = true;
+        const hadPendingItems = state.pendingGuestItems && state.items.length > 0;
+        if (!hadPendingItems) startNewOrder();
+        state.pendingGuestItems = false;
+        state.draft = EMPTY_SELECTION();
+        state.unlockedStep = 0;
+        state.editingId = null;
+        state.redeemedPoints = 0;
+        saveOrder();
+        go(hadPendingItems ? "payment.html" : "preference.html");
+      } catch (error) {
+        showModal(error.message || STR("registerInvalid"));
+      }
     });
     const pinToggle = $("#pin-toggle");
     if (pinToggle) {
@@ -950,12 +1444,9 @@
   }
 
   if (PAGE === "preference") {
-    const pointsNote = $("#preference-points");
+    renderPreferenceBanner();
     if (state.activeMember) {
-      pointsNote.hidden = false;
-      pointsNote.textContent = `Hi! ${state.activeMember.name} your total points earned is ${state.activeMember.points}`;
-    } else {
-      pointsNote.hidden = true;
+      syncActiveMember().then(() => renderPreferenceBanner());
     }
     document.querySelectorAll("[data-order-type]").forEach((button) =>
       button.addEventListener("click", () => {
@@ -973,6 +1464,9 @@
     if (!state.items.length)
       window.location.replace("/frontend/src/preference.html");
     renderCart();
+    if (state.activeMember) {
+      syncActiveMember().then(() => refreshPointsUi());
+    }
     $("#add-another-order").addEventListener("click", (event) => {
       event.preventDefault();
       state.editingId = null;
@@ -1019,7 +1513,7 @@
       const payable = subtotal - Math.min(state.redeemedPoints || 0, subtotal);
       if (state.activeMember && payable <= 0) {
         event.preventDefault();
-        completeOrder();
+        completeOrder("points");
         return;
       }
       event.preventDefault();
@@ -1027,31 +1521,71 @@
     });
   }
 
+  let renderLoginKeypadDisplay = null;
   if (PAGE === "login") {
     const keypadDisplay = $("#keypad-display");
     const keypadGrid = $("#keypad-grid");
     const keypadLogin = $("#keypad-login");
-    const formError = $("#form-error");
     let entry = "";
     let stage = "id";
     let memberId = "";
 
-    const normalizeId = (value) =>
-      String(value || "")
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "");
-
     const renderDisplay = () => {
-      keypadDisplay.textContent =
-        stage === "id" ? `MBR - ${entry}` : `PIN · ${"*".repeat(entry.length)}`;
+      keypadDisplay.replaceChildren();
+
+      const stageLabel = document.createElement("span");
+      stageLabel.className = "keypad-stage-label";
+      stageLabel.textContent =
+        stage === "id"
+          ? STR("loginStageId")
+          : STR("loginStagePin")(memberId);
+
+      const boxesRow = document.createElement("div");
+      boxesRow.className = "pin-boxes";
+
+      if (stage === "id") {
+        const prefix = document.createElement("span");
+        prefix.className = "pin-prefix";
+        prefix.textContent = "MBR-";
+        boxesRow.append(prefix);
+
+        for (let i = 0; i < 5; i += 1) {
+          const box = document.createElement("span");
+          const isFilled = i < entry.length;
+          const isActive = i === entry.length;
+          box.className = `pin-box${isFilled ? " filled" : ""}${isActive ? " active" : ""}`;
+          box.textContent = isFilled ? entry[i] : "";
+          boxesRow.append(box);
+        }
+      } else {
+        for (let i = 0; i < 6; i += 1) {
+          const box = document.createElement("span");
+          const isFilled = i < entry.length;
+          const isActive = i === entry.length;
+          box.className = `pin-box${isFilled ? " filled" : ""}${isActive ? " active" : ""}`;
+          if (isFilled) {
+            const dot = document.createElement("span");
+            dot.className = "pin-dot";
+            box.append(dot);
+          }
+          boxesRow.append(box);
+        }
+      }
+
+      keypadDisplay.append(stageLabel, boxesRow);
     };
+    renderLoginKeypadDisplay = renderDisplay;
     renderDisplay();
-    keypadGrid.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-key]");
-      if (!button) return;
-      const key = button.dataset.key;
+
+    const handleKeyInput = (key) => {
       if (key === "back") {
-        entry = entry.slice(0, -1);
+        if (stage === "pin" && entry.length === 0) {
+          stage = "id";
+          entry = memberId.slice(0, -1);
+          memberId = "";
+        } else {
+          entry = entry.slice(0, -1);
+        }
         renderDisplay();
         return;
       }
@@ -1070,8 +1604,28 @@
       }
       if (/^[0-9]$/.test(key) && entry.length < 6) entry += key;
       renderDisplay();
+    };
+
+    keypadGrid.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-key]");
+      if (!button) return;
+      handleKeyInput(button.dataset.key);
     });
-    keypadLogin.addEventListener("click", () => {
+
+    document.addEventListener("keydown", (event) => {
+      if (document.querySelector(".cb-modal-overlay")) return;
+      if (/^[0-9]$/.test(event.key)) {
+        event.preventDefault();
+        handleKeyInput(event.key);
+      } else if (event.key === "Backspace") {
+        event.preventDefault();
+        handleKeyInput("back");
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        keypadLogin.click();
+      }
+    });
+    keypadLogin.addEventListener("click", async () => {
       if (stage !== "pin") {
         showModal(STR("loginIdFirst"));
         return;
@@ -1081,34 +1635,41 @@
         showModal(STR("pinEnter"));
         return;
       }
-      let saved = null;
-      try {
-        saved = JSON.parse(localStorage.getItem(MEMBER_KEY) || "null");
-      } catch {
-        saved = null;
-      }
       const fullId = `MBR-${memberId}`;
-      const member =
-        saved && normalizeId(saved.id) === normalizeId(fullId) ? saved : null;
-      if (!member) {
-        showModal(STR("noMember"));
-        return;
+      try {
+        const { member, token } = await apiRequest("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ id: fullId, pin }),
+        });
+        persistMemberSession(member, token);
+        state.justRegistered = false;
+        startNewOrder();
+        saveOrder();
+        go("preference.html");
+      } catch (error) {
+        if (error.code === "TOO_MANY_ATTEMPTS") {
+          entry = "";
+          renderDisplay();
+          const sec = error.retryAfterSeconds || 60;
+          showModal(STR("tooManyAttempts")(sec));
+          return;
+        }
+        if (error.code === "NO_MEMBER") {
+          stage = "id";
+          memberId = "";
+          entry = "";
+          renderDisplay();
+          showModal(STR("noMember"));
+          return;
+        }
+        if (error.code === "INCORRECT_PIN") {
+          entry = "";
+          renderDisplay();
+          showModal(STR("incorrectPin"));
+          return;
+        }
+        showModal(error.message || STR("incorrectPin"));
       }
-      if (member.pin !== pin) {
-        showModal(STR("incorrectPin"));
-        return;
-      }
-      state.member = {
-        id: member.id,
-        name: member.name,
-        points: member.points,
-        pin: member.pin,
-      };
-      state.activeMember = state.member;
-      state.justRegistered = false;
-      startNewOrder();
-      saveOrder();
-      go("preference.html");
     });
   }
 
@@ -1118,7 +1679,7 @@
     document.querySelectorAll("[data-pay]").forEach((link) =>
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        if (link.dataset.pay === "counter") completeOrder();
+        if (link.dataset.pay === "counter") completeOrder("counter");
         else go("cashless.html");
       }),
     );
@@ -1133,14 +1694,14 @@
           go("qr.html");
           return;
         }
-        completeOrder();
+        completeOrder(link.dataset.complete || "cashless");
       }),
     );
   }
 
   if (PAGE === "qr") {
     if (!state.items.length) window.location.replace("/frontend/src/cart.html");
-    $("#qr-complete").addEventListener("click", () => completeOrder());
+    $("#qr-complete").addEventListener("click", () => completeOrder("instapay"));
   }
 
   if (PAGE === "confirmed") {
@@ -1174,4 +1735,6 @@
       else if (PAGE === "qr") go("cashless.html");
     }),
   );
+
+  applyTranslations();
 })();

@@ -3,141 +3,222 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(28px, 2.6vw, 44px) clamp(24px, 2.4vw, 40px);
+  padding: clamp(24px, 2.4vw, 40px) clamp(24px, 2.4vw, 40px);
   text-align: center;
 }
+
 .confirmation-panel h1 {
   margin: 0;
-  font-size: clamp(22px, 2.4vw, 36px);
+  font-size: clamp(24px, 2.4vw, 36px);
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
-.confirmation-panel > p {
-  margin: 7px 0 0;
-  font-size: clamp(15px, 1.15vw, 20px);
+
+.confirmation-panel > p,
+.confirmed-subtitle {
+  margin: 6px 0 0;
+  color: #7d645d;
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 600;
 }
+
 .confirmation-mascot {
   position: relative;
-  width: min(42vw, clamp(275px, 24vw, 380px));
+  width: min(34vw, clamp(180px, 18vw, 250px));
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  margin-bottom: 4px;
 }
+
 .confirmation-mascot .mascot-glow {
   width: 100%;
 }
+
 .confirmation-mascot img {
   width: 100%;
 }
-.order-number,
-.points-message,
-.ready-message {
-  width: min(100%, clamp(460px, 44vw, 620px));
-  border-radius: clamp(14px, 1.2vw, 18px);
+
+/* ---------- Order Number Ticket ---------- */
+.order-ticket {
+  width: min(100%, clamp(440px, 42vw, 560px));
+  margin-top: clamp(16px, 1.6vw, 24px);
+  padding: clamp(16px, 1.5vw, 22px) clamp(20px, 2vw, 28px);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff5f2 0%, #ffece6 100%);
+  border: 2px dashed #f3b5c4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 4px 14px rgba(244, 91, 130, 0.08);
 }
-.order-number {
-  margin-top: clamp(22px, 2vw, 34px);
-  padding: clamp(18px, 1.6vw, 26px);
-  background: #fff1ef;
-  font-size: clamp(22px, 1.9vw, 32px);
+
+.order-ticket-label {
+  font-size: 11px;
   font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #b0284b;
 }
-.points-message {
-  margin-top: 10px;
-  padding: clamp(12px, 1.1vw, 18px);
-  background: #e9faf6;
-  color: #287d70;
-  font-size: clamp(13px, 1vw, 17px);
+
+.order-number {
+  margin: 2px 0;
+  padding: 0;
+  background: transparent;
+  color: #360f02;
+  font-size: clamp(28px, 2.8vw, 42px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.order-ticket-meta {
+  font-size: 13px;
   font-weight: 700;
+  color: #7a5c54;
 }
-.ready-message {
-  margin-top: 10px !important;
-  padding: clamp(15px, 1.3vw, 22px);
-  background: #fff7f4;
-  color: #6e5852;
-  font-size: clamp(12px, 0.9vw, 15px) !important;
+
+/* ---------- Loyalty Points Summary Card ---------- */
+.points-card {
+  width: min(100%, clamp(440px, 42vw, 560px));
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #f2dfd9;
+  box-shadow: 0 2px 10px rgba(54, 15, 2, 0.04);
+  text-align: left;
 }
-.points-summary {
-  width: min(100%, 460px);
-  display: grid;
+
+.points-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #f7ebe7;
 }
-.points-summary p {
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: #fff1ef;
-  color: #6e5852;
-  font-size: clamp(13px, 1.1vw, 17px);
+
+.points-card-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8f7770;
+}
+
+.points-card-member {
+  font-size: 12px;
   font-weight: 700;
+  color: #b0284b;
+  background: #fff3f6;
+  padding: 3px 10px;
+  border-radius: 999px;
 }
-.points-summary .points-used {
-  background: #fff4f1;
-  color: #8e5148;
+
+.points-summary {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
 }
-.points-summary .points-earned {
-  background: #e9faf6;
-  color: #287d70;
+
+.points-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: center;
+  gap: 3px;
 }
-.points-summary .points-balance {
+
+.points-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7f665f;
+}
+
+.points-stat strong {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.points-used-wrap {
+  background: #fff3f0;
+  border: 1.5px solid #f5cdc4;
+  color: #9e4338;
+}
+
+.points-earned-wrap {
+  background: #e3fbf5;
+  border: 1.5px solid #8fe3ce;
+  color: #136f60;
+}
+
+.points-balance-wrap {
+  background: linear-gradient(135deg, #fff2f6 0%, #ffe9e2 100%);
+  border: 1.5px solid #f4b2c5;
+  color: #b0284b;
+}
+
+.points-message {
+  display: none !important;
+}
+
+/* ---------- Ready Notice & Actions ---------- */
+.ready-message {
+  width: min(100%, clamp(440px, 42vw, 560px));
+  margin-top: 12px !important;
+  padding: 12px 18px;
+  border-radius: 14px;
   background: #fff7f4;
+  color: #6e5852;
+  font-size: clamp(12px, 0.95vw, 14px) !important;
+  font-weight: 600;
 }
-@media (min-width: 700px) and (max-height: 1150px) {
-  .confirmation-panel {
-    padding: 20px 24px;
-  }
-  .order-number {
-    padding: 12px;
-    font-size: 17px;
-  }
-  .points-summary {
-    gap: 6px;
-  }
-  .points-summary p {
-    padding: 8px 12px;
-    font-size: 12px;
-  }
-  .ready-message {
-    padding: 10px;
-    font-size: 11px;
-  }
-  .confirmation-actions .home-button {
-    flex: 1 1 140px;
-  }
-}
+
 .confirmation-actions {
   display: flex;
   flex-wrap: wrap;
   gap: clamp(12px, 1.2vw, 20px);
   justify-content: center;
-  width: min(100%, clamp(460px, 44vw, 620px));
-  margin-top: clamp(20px, 1.8vw, 30px);
+  width: min(100%, clamp(440px, 42vw, 560px));
+  margin-top: clamp(16px, 1.6vw, 24px);
 }
+
 .home-button {
-  flex: 1 1 200px;
+  flex: 1 1 180px;
 }
+
 #back-home {
   background: transparent;
   border: 1px solid #f45b82;
   color: #b0284b;
   box-shadow: none;
 }
+
 #back-home:hover {
-  background: transparent;
+  background: #fff5f7;
   transform: none;
 }
+
 @media (max-width: 480px) {
   .confirmation-panel {
     padding: 20px 16px;
   }
   .confirmation-panel h1 {
-    font-size: 20px;
-  }
-  .confirmation-panel > p {
-    font-size: 12px;
+    font-size: 22px;
   }
   .order-number {
-    margin-top: 17px;
-    padding: 15px;
-    font-size: 19px;
+    font-size: 28px;
+  }
+  .points-summary {
+    grid-template-columns: 1fr;
   }
 }
