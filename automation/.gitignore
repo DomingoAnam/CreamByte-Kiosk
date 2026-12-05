@@ -1,0 +1,9 @@
+# Python / pytest artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.tmp/
+
+# Generated evidence (reports themselves are kept for submission)
+report/screenshots/
+report/*.html

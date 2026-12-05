@@ -1,0 +1,6 @@
+# CreamByte kiosk — Selenium test automation dependencies
+# Install with: python -m pip install -r automation/requirements.txt
+selenium==4.49.0
+openpyxl>=3.1
+pytest>=8.0
+pytest-html>=4.1
