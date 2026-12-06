@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import random
+import sqlite3
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime
 from typing import Optional
 
 from selenium.webdriver.common.by import By
@@ -95,6 +97,29 @@ def start_guest_order(driver, base_url: str, order_type: str = "Dine-in") -> Non
     wait_url(driver, "/flavor.html")
 
 
+def complete_builder(
+    driver,
+    *,
+    flavor: str = "Vanilla",
+    size: str = "Classic Cone",
+    topping: str = "No Topping",
+    sauce: str = "No Sauce",
+    extra: str = "No Extra",
+) -> None:
+    """Walk the five customization steps starting from flavor.html."""
+    steps = (
+        (flavor, "size"),
+        (size, "toppings"),
+        (topping, "sauce"),
+        (sauce, "extra"),
+        (extra, "cart"),
+    )
+    for option, next_page in steps:
+        choose_option(driver, option)
+        click(driver, "#continue-step")
+        wait_url(driver, f"/{next_page}.html")
+
+
 def build_item(
     driver,
     base_url: str,
@@ -119,17 +144,14 @@ def build_item(
         click(driver, f'[data-order-type="{order_type}"]')
         wait_url(driver, "/flavor.html")
 
-    steps = (
-        ("flavor", flavor, "size"),
-        ("size", size, "toppings"),
-        ("toppings", topping, "sauce"),
-        ("sauce", sauce, "extra"),
-        ("extra", extra, "cart"),
+    complete_builder(
+        driver,
+        flavor=flavor,
+        size=size,
+        topping=topping,
+        sauce=sauce,
+        extra=extra,
     )
-    for _page, option, next_page in steps:
-        choose_option(driver, option)
-        click(driver, "#continue-step")
-        wait_url(driver, f"/{next_page}.html")
 
     if checkout:
         click(driver, "#checkout")
@@ -186,6 +208,97 @@ def create_member(
     raise AssertionError(f"Could not allocate a unique Member ID: {last_error}")
 
 
+def unique_member_id(base_url: str) -> str:
+    """Return a Member ID that does not exist in the local test database."""
+    for _attempt in range(20):
+        member_id = f"MBR-{random.randint(10000, 99999)}"
+        request = urllib.request.Request(
+            f"{base_url.rstrip('/')}/api/members/{member_id}"
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10):
+                continue
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return member_id
+            raise
+        except urllib.error.URLError as error:
+            raise AssertionError(
+                f"Could not reach the local API at {base_url}: {error}"
+            ) from error
+    raise AssertionError("Could not allocate an unused Member ID.")
+
+
+def api_login(base_url: str, member_id: str, pin: str) -> tuple[int, dict]:
+    """Call the login API directly and return (status_code, payload)."""
+    body = json.dumps({"id": member_id, "pin": pin}).encode("utf-8")
+    request = urllib.request.Request(
+        f"{base_url.rstrip('/')}/api/auth/login",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        raw = error.read().decode("utf-8", "replace")
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            payload = {"message": raw}
+        return error.code, payload
+
+
+def api_request(
+    base_url: str,
+    path: str,
+    *,
+    method: str = "GET",
+    body: Optional[dict] = None,
+    token: Optional[str] = None,
+) -> tuple[int, dict]:
+    """Call a local API endpoint and return (status_code, payload)."""
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if data else {}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(
+        f"{base_url.rstrip('/')}{path}",
+        data=data,
+        headers=headers,
+        method=method,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            raw = response.read().decode("utf-8")
+            return response.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as error:
+        raw = error.read().decode("utf-8", "replace")
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            payload = {"message": raw}
+        return error.code, payload
+
+
+def set_member_points(db_path, member_id: str, points: int) -> None:
+    """Test setup: grant points directly in the throwaway database."""
+    updated_at = datetime.now().astimezone().isoformat()
+    connection = sqlite3.connect(str(db_path), timeout=15)
+    try:
+        cursor = connection.execute(
+            "UPDATE members SET points = ?, updated_at = ? WHERE id = ?",
+            (int(points), updated_at, member_id),
+        )
+        connection.commit()
+    finally:
+        # sqlite3's context manager only commits; it does not close the file.
+        connection.close()
+    if cursor.rowcount != 1:
+        raise AssertionError(f"Member {member_id} was not found in {db_path}.")
+
+
 def _keypad_press(driver, key: str) -> None:
     button = driver.find_element(
         By.CSS_SELECTOR, f'#keypad-grid [data-key="{key}"]'
@@ -209,3 +322,38 @@ def modal_text(driver, timeout: int = DEFAULT_TIMEOUT) -> str:
         EC.visibility_of_element_located((By.CSS_SELECTOR, ".cb-modal-overlay"))
     )
     return element.text.strip()
+
+
+def switch_language(driver, label: str) -> None:
+    """Open the language menu and choose an option by its visible label."""
+    click(driver, ".language-pill")
+    clicked = driver.execute_script(
+        """
+        const wanted = arguments[0];
+        const option = Array.from(
+          document.querySelectorAll('.cb-language-option')
+        ).find((entry) => entry.textContent.trim() === wanted);
+        if (!option) return false;
+        option.click();
+        return true;
+        """,
+        label,
+    )
+    if not clicked:
+        raise AssertionError(f"Language option '{label}' was not found.")
+
+
+def order_state(driver) -> dict:
+    """Return the kiosk order stored in sessionStorage."""
+    raw = driver.execute_script(
+        "return window.sessionStorage.getItem('creambyte.order.v1');"
+    )
+    return json.loads(raw) if raw else {}
+
+
+def member_state(driver) -> Optional[dict]:
+    """Return the member stored in localStorage, or None."""
+    raw = driver.execute_script(
+        "return window.localStorage.getItem('creambyte.member.v1');"
+    )
+    return json.loads(raw) if raw else None

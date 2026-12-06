@@ -8,6 +8,7 @@ is summarised on the "TC-Template" sheet.
 
 from __future__ import annotations
 
+import re
 from copy import copy
 from dataclasses import dataclass
 from pathlib import Path
@@ -38,6 +39,12 @@ class ReportRecord:
     location: str
     executed_date: str
     comments: str = ""
+
+
+def _order_key(record: "ReportRecord"):
+    """Sort records by scenario ID, comparing numeric parts as numbers."""
+    parts = re.split(r"(\d+)", record.scenario_id or "")
+    return tuple(int(part) if part.isdigit() else part for part in parts)
 
 
 def _status_label(status: str) -> str:
@@ -73,7 +80,7 @@ def write_report(
 ) -> Path:
     """Fill the sample workbook with ``records`` and save it to ``output_path``."""
 
-    records = list(records)
+    records = sorted(records, key=_order_key)
     template_path = Path(template_path)
     output_path = Path(output_path)
     if not template_path.exists():

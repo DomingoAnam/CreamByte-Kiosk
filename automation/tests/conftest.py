@@ -73,15 +73,30 @@ def _wait_for_server(url: str, process: subprocess.Popen, log_path: Path) -> Non
 
 
 @pytest.fixture(scope="session")
-def base_url():
+def db_path():
+    """Throwaway SQLite database used by the managed local server."""
+    tmp_dir = AUTOMATION_DIR / ".tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    path = tmp_dir / f"creambyte-test-{os.getpid()}-{int(time.time())}.sqlite"
+    yield path
+    # The Node process can release its file handle a moment after exiting.
+    for suffix in ("", "-wal", "-shm"):
+        target = Path(f"{path}{suffix}")
+        for _attempt in range(40):
+            try:
+                target.unlink(missing_ok=True)
+                break
+            except PermissionError:
+                time.sleep(0.25)
+
+
+@pytest.fixture(scope="session")
+def base_url(db_path):
     """URL of the local application server managed by the test suite."""
     global _base_url, _managed_server
 
     port = _free_port()
-    tmp_dir = AUTOMATION_DIR / ".tmp"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
-    db_path = tmp_dir / f"creambyte-test-{os.getpid()}-{int(time.time())}.sqlite"
-    log_path = tmp_dir / "server.log"
+    log_path = AUTOMATION_DIR / ".tmp" / "server.log"
     log_handle = open(log_path, "w", encoding="utf-8")
 
     env = os.environ.copy()
@@ -113,8 +128,6 @@ def base_url():
                 _managed_server.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 _managed_server.kill()
-        for suffix in ("", "-wal", "-shm"):
-            Path(f"{db_path}{suffix}").unlink(missing_ok=True)
 
 
 @pytest.fixture(scope="session")
@@ -306,16 +319,34 @@ def pytest_runtest_makereport(item, call):
 def pytest_sessionfinish(session, exitstatus):
     if not _records:
         return
+
+    report_options = {
+        "template_path": TEMPLATE_PATH,
+        "project": "CreamByte Kiosk",
+        "module": _base_url or "local test server",
+        "created_by": "Automation (Selenium)",
+    }
     try:
-        path = write_report(
-            _records,
-            output_path=REPORT_PATH,
-            template_path=TEMPLATE_PATH,
-            project="CreamByte Kiosk",
-            module=_base_url or "local test server",
-            created_by="Automation (Selenium)",
-        )
+        path = write_report(_records, output_path=REPORT_PATH, **report_options)
         print(f"\n[report] Excel report written to {path}")
+    except PermissionError:
+        fallback = (
+            REPORT_DIR
+            / f"test-execution-report-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
+        )
+        try:
+            path = write_report(
+                _records, output_path=fallback, **report_options
+            )
+        except Exception:
+            print("\n[report] Could not write the Excel report:")
+            traceback.print_exc()
+            return
+        print(
+            f"\n[report] {REPORT_PATH.name} is open in another program (Excel?)."
+        )
+        print(f"[report] Saved this run to {path} instead.")
+        print("[report] Close the workbook and re-run to update the main report.")
     except Exception:
         print("\n[report] Could not write the Excel report:")
         traceback.print_exc()
